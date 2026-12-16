@@ -1,13 +1,14 @@
 from sklearn.datasets import load_digits
 from torch.utils.data import Dataset
+import torch 
 
 class DigitsDataset(Dataset):
  def __init__(self):
      super().__init__()
      data = load_digits()
-     self.data = data.data
-     self.target = data.target
-     
+     self.data = torch.tensor(data.data)
+     self.target = torch.tensor(data.target)
+ 
  def __len__(self):
       return self.data.shape[0]
      
