@@ -1,25 +1,33 @@
-from dataset import DigitsDataset
-from torch.utils.data import DataLoader
-from model import DigitClassifier
-import torch.nn as nn
 import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader
+from dataset import DigitsDataset
+from model import DigitClassifier
 
-digits = DigitsDataset()
-dataloader_digits = DataLoader(digits, batch_size=30, shuffle = True)
-model = DigitClassifier()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
-loss_function = nn.CrossEntropyLoss()
-
-for epoch in range(60): 
+def train(model, dataloader, optimizer, loss_fn):
+    model.train()
     losses = []
-    for data, target in dataloader_digits:
+
+    for data, target in dataloader:
         optimizer.zero_grad()
-        outputs = model(data)
-        loss = loss_function(outputs, target)
+        loss = loss_fn(model(data), target)
         loss.backward()
         optimizer.step()
         losses.append(loss.item())
 
-    avg_loss = sum(losses) / len(losses)         
-    print(avg_loss)
-    
+    return sum(losses) / len(losses)
+
+
+def main():
+    dataloader = DataLoader(DigitsDataset(), batch_size=30, shuffle=True)
+    model = DigitClassifier()
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+    loss_fn = nn.CrossEntropyLoss()
+
+    for epoch in range(60):
+        avg_loss = train(model, dataloader, optimizer, loss_fn)
+        print(f"Epoch {epoch:02d} - loss: {avg_loss:.4f}")
+
+
+if __name__ == "__main__":
+    main()
