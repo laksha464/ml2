@@ -13,9 +13,3 @@ class DigitClassifier(nn.Module):
         x = nn.functional.relu(self.fc2(x))
         x = self.fc3(x)
         return x
-
-model = DigitClassifier()
-
-loss_function = nn.CrossEntropyLoss()
-
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
