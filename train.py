@@ -3,6 +3,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from dataset import DigitsDataset
 from model import DigitClassifier
+from torch.utils.data import random_split
 
 def train(model, dataloader, optimizer, loss_fn):
     model.train()
@@ -17,7 +18,12 @@ def train(model, dataloader, optimizer, loss_fn):
 
     return sum(losses) / len(losses)
 
-
+def split_dataset(dataset):
+    train_dataset, val_dataset, test_dataset = random_split(dataset, [0.7, 0.15, 0.15])
+  
+    return train_dataset, val_dataset, test_dataset
+    
+    
 def main():
     dataloader = DataLoader(DigitsDataset(), batch_size=30, shuffle=True)
     model = DigitClassifier()
