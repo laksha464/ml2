@@ -20,7 +20,7 @@ def train(model, dataloader, optimizer, loss_fn):
 
 def split_dataset(dataset):
     train_dataset, val_dataset, test_dataset = random_split(dataset, [0.7, 0.15, 0.15])
-  
+    
     return train_dataset, val_dataset, test_dataset
     
     
@@ -29,11 +29,11 @@ def main():
     model = DigitClassifier()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     loss_fn = nn.CrossEntropyLoss()
-
+    train_dataset, val_dataset, test_dataset = split_dataset(())    
+    
     for epoch in range(60):
         avg_loss = train(model, dataloader, optimizer, loss_fn)
         print(f"Epoch {epoch:02d} - loss: {avg_loss:.4f}")
-
-
+        
 if __name__ == "__main__":
     main()
