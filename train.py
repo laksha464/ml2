@@ -1,9 +1,7 @@
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader
-from dataset import DigitsDataset
 from model import DigitClassifier
-from torch.utils.data import random_split
+from dataloader import get_dataloaders
 
 def train(model, dataloader, optimizer, loss_fn):
     model.train()
@@ -17,23 +15,37 @@ def train(model, dataloader, optimizer, loss_fn):
         losses.append(loss.item())
 
     return sum(losses) / len(losses)
-
-def split_dataset(dataset):
-    train_dataset, val_dataset, test_dataset = random_split(dataset, [0.7, 0.15, 0.15])
     
-    return train_dataset, val_dataset, test_dataset
+def evaluate(model, dataloader, loss_fn):   
+    model.eval()
+    losses = []
+    samples = 0
+    correct_predictions = 0
     
+    with torch.no_grad(): 
+     for data, target in dataloader:
+      outputs = model(data)
+      loss = loss_fn(outputs, target)   
+      predictions = torch.argmax(outputs, dim=1)  
+      correct_predictions += (predictions == target).sum().item()
+      samples += target.size(0)
+      losses.append(loss.item())
+      
+    accuracy = correct_predictions / samples * 100          
+    
+    return accuracy, sum(losses) / len(losses)
+                                                     
     
 def main():
-    dataloader = DataLoader(DigitsDataset(), batch_size=30, shuffle=True)
+    train_loader, val_loader, test_loader = get_dataloaders()
     model = DigitClassifier()
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=0.01)
     loss_fn = nn.CrossEntropyLoss()
-    train_dataset, val_dataset, test_dataset = split_dataset(())    
+
+    for epoch in range(45):
+        avg_loss = train(model, train_loader , optimizer, loss_fn)
+        val_acc, val_loss = evaluate(model, val_loader, loss_fn)
+        print(f"Epoch {epoch:02d} - loss: {avg_loss:.4f} - val_loss: {val_loss:.4f} - val_acc: {val_acc:.1f}%")
     
-    for epoch in range(60):
-        avg_loss = train(model, dataloader, optimizer, loss_fn)
-        print(f"Epoch {epoch:02d} - loss: {avg_loss:.4f}")
-        
 if __name__ == "__main__":
     main()
