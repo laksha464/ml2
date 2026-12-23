@@ -38,14 +38,18 @@ def evaluate(model, dataloader, loss_fn):
     
 def main():
     train_loader, val_loader, test_loader = get_dataloaders()
+    torch.manual_seed(25)
     model = DigitClassifier()
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=0.01)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=0.001)
     loss_fn = nn.CrossEntropyLoss()
 
-    for epoch in range(45):
-        avg_loss = train(model, train_loader , optimizer, loss_fn)
+    for epoch in range(60):
+        avg_loss = train(model, train_loader, optimizer, loss_fn)
         val_acc, val_loss = evaluate(model, val_loader, loss_fn)
         print(f"Epoch {epoch:02d} - loss: {avg_loss:.4f} - val_loss: {val_loss:.4f} - val_acc: {val_acc:.1f}%")
+
+    test_acc, test_loss = evaluate(model, test_loader, loss_fn)
+    print(f"Test - loss: {test_loss:.4f} - acc: {test_acc:.1f}%")
     
 if __name__ == "__main__":
     main()
