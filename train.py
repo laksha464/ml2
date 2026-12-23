@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 from model import DigitClassifier
+from sklearn.metrics import confusion_matrix
 from dataloader import get_dataloaders
 
 def train(model, dataloader, optimizer, loss_fn):
@@ -34,6 +35,19 @@ def evaluate(model, dataloader, loss_fn):
     accuracy = correct_predictions / samples * 100          
     
     return accuracy, sum(losses) / len(losses)
+
+def get_predictions(model, dataloader):
+    model.eval()
+    all_targets = []
+    all_predictions = []
+
+    with torch.no_grad():
+        for data, target in dataloader:
+            outputs = model(data)
+            all_predictions.extend(torch.argmax(outputs, dim=1).tolist())
+            all_targets.extend(target.tolist())
+
+    return all_targets, all_predictions
                                                      
     
 def main():
@@ -50,6 +64,9 @@ def main():
 
     test_acc, test_loss = evaluate(model, test_loader, loss_fn)
     print(f"Test - loss: {test_loss:.4f} - acc: {test_acc:.1f}%")
+    
+    targets, predictions = get_predictions(model, test_loader)
+    print(confusion_matrix(targets, predictions))
     
 if __name__ == "__main__":
     main()
