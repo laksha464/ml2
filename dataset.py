@@ -6,7 +6,7 @@ class DigitsDataset(Dataset):
  def __init__(self):
      super().__init__()
      data = load_digits()
-     self.data = torch.tensor(data.data, dtype=torch.float32)
+     self.data = torch.tensor(data.data, dtype=torch.float32) / 16.0
      self.target = torch.tensor(data.target)
  
  def __len__(self):
